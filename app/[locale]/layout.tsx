@@ -15,6 +15,18 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+/**
+ * El className del <html> no depende de props ni de la request:
+ * se calcula una vez al cargar el modulo, no en cada render.
+ */
+const HTML_CLASS = cn(
+  "h-full",
+  "antialiased",
+  "font-sans",
+  inter.variable,
+  geistMono.variable,
+);
+
 export const metadata: Metadata = {
   title: "Inncentives",
   description:
@@ -30,16 +42,7 @@ export default async function RootLayout(props: LayoutProps<"/[locale]">) {
   const current = segment && isLocale(segment) ? segment : DEFAULT_LOCALE;
 
   return (
-    <html
-      lang={HTML_LANG[current]}
-      className={cn(
-        "h-full",
-        "antialiased",
-        "font-sans",
-        inter.variable,
-        geistMono.variable,
-      )}
-    >
+    <html lang={HTML_LANG[current]} className={HTML_CLASS}>
       <body className="min-h-full flex flex-col">{props.children}</body>
     </html>
   );

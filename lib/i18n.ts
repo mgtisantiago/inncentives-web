@@ -22,6 +22,12 @@ export const HTML_LANG: Record<Locale, string> = {
   es: "es-MX",
 };
 
+/**
+ * Set para lookups O(1). `isLocale` corre en cada request desde proxy.ts,
+ * asi que el .includes() lineal del array no aplica aqui.
+ */
+const LOCALE_SET: ReadonlySet<string> = new Set(LOCALES);
+
 export function isLocale(value: string): value is Locale {
-  return (LOCALES as readonly string[]).includes(value);
+  return LOCALE_SET.has(value);
 }

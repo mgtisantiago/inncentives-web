@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, LOCALES, isLocale } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 
 /**
  * Elige el locale a partir del header `Accept-Language`.
@@ -32,14 +32,20 @@ function pickLocale(acceptLanguage: string | null): string {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const hasLocale = LOCALES.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return;
+  // Lookup O(1) sobre el primer segmento en vez de recorrer LOCALES.
+  const firstSegment = pathname.split("/", 2)[1] ?? "";
+  if (isLocale(firstSegment)) return;
 
   const locale = pickLocale(request.headers.get("accept-language"));
   request.nextUrl.pathname = `/${locale}${pathname}`;
-  return NextResponse.redirect(request.nextUrl);
+
+  const response = NextResponse.redirect(request.nextUrl);
+
+  // La redireccion depende de Accept-Language: sin Vary, un cache
+  // intermedio puede servir a un usuario el destino calculado para otro.
+  response.headers.set("Vary", "Accept-Language");
+
+  return response;
 }
 
 export const config = {
