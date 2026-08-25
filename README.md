@@ -10,7 +10,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind 4 · shadcn/ui · Vercel
 
 ## Requisitos
 
-- Node.js >= 20.9.0
+- Node.js 24.x
 
 ## Arranque
 

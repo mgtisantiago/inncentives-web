@@ -374,5 +374,7 @@ Nada se instala antes de tener un consumidor real. Una dependencia sin uso en el
 Vercel autodetecta Next.js: sin `vercel.json`, sin build command manual.
 
 - `NEXT_PUBLIC_SITE_URL` se da de alta **en el dashboard de Vercel**, por entorno. El `.env.example` documenta que existe; no la provee.
-- La versión de Node se fija con `engines` en `package.json`.
+- La versión de Node se fija con `engines: { node: "24.x" }`. Vercel sólo ofrece majors
+  (24.x default, 22.x, 20.x) y **un rango abierto como `>=20.9.0` se auto-actualiza** al
+  siguiente major: se pina el major, se deja que Vercel mueva minor y patch.
 - **Repo público:** `.env.example` nunca recibe valores reales. Un secreto commiteado en repo público se indexa en minutos.
