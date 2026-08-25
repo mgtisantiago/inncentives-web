@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inncentives — Sitio web
 
-## Getting Started
+Sitio publico de marketing de **Inncentives**, plataforma de gestion de
+compensacion variable (ICM). No es la aplicacion de producto: no calcula
+comisiones, no tiene cuentas de usuario y no consume datos de clientes.
 
-First, run the development server:
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind 4 · shadcn/ui · Vercel
+
+## Requisitos
+
+- Node.js >= 20.9.0
+
+## Arranque
 
 ```bash
+npm install
+cp .env.example .env.local   # rellena los valores
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000 — redirige a `/es` automaticamente.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Comandos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | Que hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de produccion |
+| `npm run start` | Sirve el build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
 
-## Learn More
+Tras cualquier cambio corre **`typecheck` y `lint` como minimo**.
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/[locale]/         rutas por idioma. Server Components por defecto
+components/ui/        primitivas shadcn
+components/sections/  secciones compuestas
+components/diagrams/  componentes portables, sin dependencias del repo
+content/es/           copy y datos tipados. El copy NO vive en JSX
+lib/                  schemas, utilidades, constantes de i18n
+actions/              Server Actions
+design/               entradas de diseno (.png / .svg / .html)
+prompts/              prompts de implementacion
+proxy.ts              deteccion de idioma y redireccion
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Idiomas
 
-## Deploy on Vercel
+`es` es el idioma por defecto y hoy el unico con contenido. La estructura de
+rutas ya soporta idiomas adicionales: para agregar ingles, crea `content/en/`
+y añade `"en"` a `LOCALES` en `lib/i18n.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Como se trabaja aqui
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+El flujo completo — entradas de diseno, prompts, versionado y convencion de
+commits — esta en [`AGENTS.md`](./AGENTS.md). Leelo antes de contribuir.
