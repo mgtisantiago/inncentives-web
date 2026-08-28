@@ -138,6 +138,8 @@ export type HomeCopy = {
   readonly recursos: {
     readonly title: string;
     readonly lead: string;
+    /** Nombre accesible del carrusel de teléfono, que es enfocable. */
+    readonly carouselLabel: string;
     readonly items: readonly RecursoItem[];
   };
   readonly ctaFinal: {

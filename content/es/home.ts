@@ -144,6 +144,7 @@ export const RESULTADOS: HomeCopy["resultados"] = {
 export const RECURSOS: HomeCopy["recursos"] = {
   title: "Recursos de compensación variable",
   lead: "Guías y artículos sobre compensación variable, sumándose de forma continúa",
+  carouselLabel: "Recursos, desplazable en horizontal",
   items: [
     {
       variant: "feature",

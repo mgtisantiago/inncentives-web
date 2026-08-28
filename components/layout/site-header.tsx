@@ -62,7 +62,10 @@ export function SiteHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-200",
+        /* Las tres propiedades que de verdad cambian al hacer scroll. Con
+           `transition-all` el navegador vigilaba todas, y entre ellas la
+           sombra del estado con scroll, que es la más cara de animar. */
+        "sticky top-0 z-50 w-full transition-[background-color,box-shadow,padding] duration-200",
         scrolled
           ? "bg-background/85 py-4 shadow-[0_1px_0_var(--color-border),0_10px_30px_-24px_rgb(42_49_128/0.5)] backdrop-blur-md backdrop-saturate-150"
           : "bg-transparent py-5 xl:py-6",
@@ -124,6 +127,10 @@ export function SiteHeader({
             size="icon-lg"
             aria-label={copy.openMenu}
             aria-expanded={open}
+            /* No lleva `aria-controls`: el panel sólo existe en el DOM cuando
+               está abierto, y apuntar a un id inexistente es peor que no
+               apuntar. `haspopup` sí dice de qué tipo es lo que abre. */
+            aria-haspopup="dialog"
             className="size-11 lg:hidden"
             /* Al apuntar o enfocar ya se descarga: para cuando llega el clic,
                el panel suele estar listo. */

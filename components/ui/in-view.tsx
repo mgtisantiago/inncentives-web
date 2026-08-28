@@ -105,7 +105,13 @@ export function Reveal({
   return (
     <Tag
       ref={ref}
-      className={cn(animate && "motion-safe:transition-all motion-safe:duration-700", className)}
+      /* Se listan las dos propiedades que la entrada anima. `transition-all`
+         pone al navegador a vigilar toda propiedad animable del elemento, y
+         aquí sólo cambian estas dos. */
+      className={cn(
+        animate && "motion-safe:transition-[opacity,transform] motion-safe:duration-700",
+        className,
+      )}
       style={
         animate
           ? {
@@ -162,8 +168,13 @@ export function CountUp({ value, className }: { value: string; className?: strin
     return () => cancelAnimationFrame(frame);
   }, [entered, reduced, value]);
 
+  /*
+   * `tabular-nums` no es cosmético aquí: mientras cuenta, «98%» pasa por
+   * «11%», «47%» y «83%», y con cifras proporcionales cada dígito mide
+   * distinto, así que el bloque tiembla hasta llegar al final.
+   */
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={cn("tabular-nums", className)}>
       {text}
     </span>
   );

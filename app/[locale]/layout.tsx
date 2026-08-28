@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { locale as rootLocale } from "next/root-params";
@@ -68,6 +68,15 @@ export async function generateMetadata(): Promise<Metadata> {
     description: getContent(current).seo.siteDescription,
   };
 }
+
+/**
+ * El color de la barra del navegador en móvil. En Next va en `viewport`, no en
+ * `metadata`. Es un solo valor porque el sitio no tiene modo oscuro: el día que
+ * lo tenga, aquí entra el par por esquema de color.
+ */
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));

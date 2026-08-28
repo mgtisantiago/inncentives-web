@@ -168,6 +168,13 @@
    */
   html {
     overflow-x: clip;
+
+    /*
+     * El header queda pegado arriba, así que un salto por ancla aterrizaría
+     * con el destino debajo de él. 5rem = los 68px del header ya encogido más
+     * aire. Es propuesta, no medida del diseño: el mockup no cubre este caso.
+     */
+    scroll-padding-top: 5rem;
   }
 }
 

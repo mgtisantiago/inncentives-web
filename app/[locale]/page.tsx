@@ -170,7 +170,10 @@ export default async function Page(props: PageProps<"/[locale]">) {
                   alt={logo.alt}
                   width={logo.width}
                   height={logo.height}
-                  style={{ width: "auto", height: "auto" }}
+                  /* Sólo `width`: un `height: auto` en línea gana sobre las
+                     clases y anula la reserva de alto de next/image, que es lo
+                     que evita el salto de layout al cargar. */
+                  style={{ width: "auto" }}
                   className="max-h-12 max-w-[170px] object-contain"
                 />
               </Card>
@@ -198,7 +201,7 @@ export default async function Page(props: PageProps<"/[locale]">) {
           <SectionBody className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-8">
             {home.funciones.items.map((item, i) => (
               <Reveal key={item.title} delay={i * 90} className="flex">
-                <Card className="flex min-h-[311px] flex-1 justify-between gap-6 p-6 ring-1 ring-border transition-all duration-250 hover:-translate-y-1 hover:shadow-lift hover:ring-primary/25">
+                <Card className="flex min-h-[311px] flex-1 justify-between gap-6 p-6 ring-1 ring-border transition-[transform,box-shadow] duration-250 hover:-translate-y-1 hover:shadow-lift hover:ring-primary/25">
                   <span className="flex size-14 flex-none items-center justify-center rounded-md bg-accent">
                     <svg
                       width="24"
