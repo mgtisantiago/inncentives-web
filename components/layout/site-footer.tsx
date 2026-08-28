@@ -4,16 +4,16 @@
  * <footer>.
  */
 
-import { FOOTER } from "@/content/es/nav";
+import type { NavCopy } from "@/content/types";
 import { Row } from "@/components/sections/section";
 
-export function SiteFooter() {
+export function SiteFooter({ copy }: { copy: NavCopy["footer"] }) {
   return (
     <footer className="w-full">
       <Row>
         <div className="flex flex-col items-center gap-2 border-t border-border py-10 text-center text-xs leading-relaxed md:flex-row md:justify-between md:text-left">
-          <span>{FOOTER.legal}</span>
-          <span className="font-bold">{FOOTER.byline}</span>
+          <span>{copy.legal}</span>
+          <span className="font-bold">{copy.byline}</span>
         </div>
       </Row>
     </footer>

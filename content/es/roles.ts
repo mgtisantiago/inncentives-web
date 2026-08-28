@@ -11,15 +11,7 @@
  * en silencio. RoleFlow avisa en desarrollo cuando se excede.
  */
 
-import type { RoleFlowData } from "@/components/diagrams/home-diagrams";
-
-export type Role = {
-  readonly key: string;
-  readonly name: string;
-  readonly desc: string;
-  readonly features: readonly [string, string];
-  readonly diagram: RoleFlowData;
-};
+import type { Role } from "@/content/types";
 
 export const ROLES: readonly Role[] = [
   {

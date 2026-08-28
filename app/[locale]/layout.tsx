@@ -4,6 +4,7 @@ import Script from "next/script";
 import { locale as rootLocale } from "next/root-params";
 import "../globals.css";
 import { cn } from "@/lib/utils";
+import { getContent } from "@/content";
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES, isLocale } from "@/lib/i18n";
 import {
   SITE_NAME,
@@ -50,15 +51,23 @@ const HTML_CLASS = cn(
   geistMono.variable,
 );
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_NAME,
-    template: `%s · ${SITE_NAME}`,
-  },
-  description:
-    "Gestión de compensación variable: planes que se calculan solos y se auditan sin hojas de cálculo.",
-};
+/**
+ * La metadata del layout se genera, no se declara: su descripción es copy y
+ * depende del idioma de la ruta.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const segment = await rootLocale();
+  const current = segment && isLocale(segment) ? segment : DEFAULT_LOCALE;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: SITE_NAME,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description: getContent(current).seo.siteDescription,
+  };
+}
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -67,6 +76,7 @@ export function generateStaticParams() {
 export default async function RootLayout(props: LayoutProps<"/[locale]">) {
   const segment = await rootLocale();
   const current = segment && isLocale(segment) ? segment : DEFAULT_LOCALE;
+  const { ui, seo } = getContent(current);
   const tidioKey = process.env.NEXT_PUBLIC_TIDIO_KEY;
 
   return (
@@ -77,7 +87,7 @@ export default async function RootLayout(props: LayoutProps<"/[locale]">) {
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
         >
-          Saltar al contenido
+          {ui.skipLink}
         </a>
 
         {props.children}
@@ -86,7 +96,10 @@ export default async function RootLayout(props: LayoutProps<"/[locale]">) {
           type="application/ld+json"
           // Datos estructurados: JSON generado por nosotros, sin entrada de usuario.
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([organizationJsonLd(), softwareApplicationJsonLd()]),
+            __html: JSON.stringify([
+              organizationJsonLd(seo),
+              softwareApplicationJsonLd(seo),
+            ]),
           }}
         />
 

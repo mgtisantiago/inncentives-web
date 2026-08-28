@@ -22,17 +22,23 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { Role } from "@/content/types";
 import { RoleFlow, RoleFlowStack } from "@/components/diagrams/home-diagrams";
 import { Section, SectionBody } from "@/components/sections/section";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ROLES, ROLES_TITLE } from "@/content/es/roles";
 
 /** Alto del header ya encogido: es donde se pega la barra de pestañas. */
 const STICKY_TOP = 68;
 
-export function Roles() {
-  const [active, setActive] = useState<string>(ROLES[0].key);
+/*
+ * El contenido entra por props porque este componente es cliente: no puede
+ * leer el locale con `next/root-params`, así que con un import a `content/es`
+ * el idioma quedaba cableado aquí dentro. Se reciben sólo los dos campos que
+ * usa —no el paquete— porque todo lo que cruza la frontera se serializa.
+ */
+export function Roles({ title, roles }: { title: string; roles: readonly Role[] }) {
+  const [active, setActive] = useState<string>(roles[0].key);
   const barRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
@@ -126,7 +132,7 @@ export function Roles() {
   };
 
   return (
-    <Section id="roles" title={ROLES_TITLE} titleSize="xl">
+    <Section id="roles" title={title} titleSize="xl">
       <SectionBody>
         <Tabs
           value={active}
@@ -149,7 +155,7 @@ export function Roles() {
                  barra y aterrizaban encima del contenido. */
               className="h-auto w-auto max-w-full justify-start gap-6 overflow-x-auto px-4 group-data-horizontal/tabs:h-auto sm:px-6 md:px-8 xl:flex-col xl:items-stretch xl:gap-1 xl:overflow-visible xl:px-0"
             >
-              {ROLES.map((role) => (
+              {roles.map((role) => (
                 <TabsTrigger
                   key={role.key}
                   value={role.key}
@@ -203,7 +209,7 @@ export function Roles() {
             </div>
           </div>
 
-          {ROLES.map((role) => (
+          {roles.map((role) => (
             <TabsContent
               key={role.key}
               value={role.key}

@@ -17,13 +17,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import type { HomeCopy, RecursoItem as Recurso } from "@/content/types";
 import { Section, SectionBody } from "@/components/sections/section";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { RECURSOS } from "@/content/es/home";
 import { track } from "@/lib/analytics";
-
-type Recurso = (typeof RECURSOS.items)[number];
 
 function FeatureCard({ item }: { item: Extract<Recurso, { variant: "feature" }> }) {
   return (
@@ -92,11 +90,11 @@ function ArticleCard({ item }: { item: Extract<Recurso, { variant: "article" }> 
   );
 }
 
-export function Recursos() {
+export function Recursos({ copy }: { copy: HomeCopy["recursos"] }) {
   return (
-    <Section id="recursos" title={RECURSOS.title} lead={RECURSOS.lead}>
+    <Section id="recursos" title={copy.title} lead={copy.lead}>
       <SectionBody className="grid gap-4 max-md:snap-x max-md:snap-mandatory max-md:auto-cols-[82vw] max-md:grid-flow-col max-md:overflow-x-auto max-md:[scrollbar-width:none] md:grid-cols-3 md:items-stretch">
-        {RECURSOS.items.map((item) =>
+        {copy.items.map((item) =>
           item.variant === "feature" ? (
             <Link
               key={item.title}

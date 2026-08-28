@@ -2,6 +2,7 @@
  * Helpers de metadata y datos estructurados (AGENTS §11).
  */
 
+import type { SeoCopy } from "@/content/types";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n";
 
 /**
@@ -24,36 +25,37 @@ export function languageAlternates(path = ""): Record<string, string> {
   );
 }
 
-export function organizationJsonLd() {
+export function organizationJsonLd(seo: SeoCopy) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
     url: absolute(`/${DEFAULT_LOCALE}`),
     logo: absolute("/inncentives-logo.svg"),
-    description:
-      "Plataforma de gestión de compensación variable (ICM): calcula, paga y audita los incentivos de ventas de principio a fin.",
+    description: seo.organization.description,
     address: {
       "@type": "PostalAddress",
-      addressLocality: "San Pedro Garza García",
-      addressRegion: "Nuevo León",
-      addressCountry: "MX",
+      addressLocality: seo.organization.address.locality,
+      addressRegion: seo.organization.address.region,
+      addressCountry: seo.organization.address.country,
     },
-    parentOrganization: { "@type": "Organization", name: "Neitek Innovations" },
+    parentOrganization: {
+      "@type": "Organization",
+      name: seo.organization.parentName,
+    },
   } as const;
 }
 
-export function softwareApplicationJsonLd() {
+export function softwareApplicationJsonLd(seo: SeoCopy) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: SITE_NAME,
     applicationCategory: "BusinessApplication",
-    applicationSubCategory: "Incentive Compensation Management",
+    applicationSubCategory: seo.application.subCategory,
     operatingSystem: "Web",
     url: absolute(`/${DEFAULT_LOCALE}`),
-    description:
-      "Automatiza el cálculo, pago y visibilidad de los incentivos de ventas: diseño de planes, cálculo calendarizado, auditoría peso por peso y reporteo por rol.",
+    description: seo.application.description,
     offers: {
       "@type": "Offer",
       // Sin precio público: el sitio califica el lead, no vende en línea.

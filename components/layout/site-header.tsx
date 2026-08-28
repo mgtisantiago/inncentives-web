@@ -15,8 +15,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import type { NavCopy, UiCopy } from "@/content/types";
 import { Button } from "@/components/ui/button";
-import { DEMO_HREF, LOGIN_HREF, NAV_LINKS } from "@/content/es/nav";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { gutter } from "@/components/sections/section";
@@ -31,7 +31,21 @@ const MobileMenu = dynamic(
   { ssr: false },
 );
 
-export function SiteHeader({ locale }: { locale: string }) {
+/*
+ * El contenido baja por props y no por import: es lo que permite que el idioma
+ * lo decida la ruta. Bajan las dos rebanadas que este componente usa, no el
+ * paquete completo — al ser cliente, todo lo que reciba se serializa en el
+ * payload de RSC, así que pasar de más se paga en bytes de carga.
+ */
+export function SiteHeader({
+  locale,
+  nav,
+  copy,
+}: {
+  locale: string;
+  nav: NavCopy;
+  copy: UiCopy["header"];
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [menuReady, setMenuReady] = useState(false);
@@ -57,12 +71,12 @@ export function SiteHeader({ locale }: { locale: string }) {
       <div className={cn("mx-auto flex w-full max-w-page items-center gap-4", gutter)}>
         <Link
           href={href("")}
-          aria-label="Inncentives · inicio"
+          aria-label={copy.homeLabel}
           className="flex min-h-11 flex-1 items-center justify-start"
         >
           <Image
             src="/inncentives-logo.svg"
-            alt="Inncentives"
+            alt={copy.logoAlt}
             width={233}
             height={28}
             priority
@@ -71,8 +85,8 @@ export function SiteHeader({ locale }: { locale: string }) {
           />
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((link) => (
+        <nav aria-label={copy.navLabel} className="hidden items-center gap-7 lg:flex">
+          {nav.links.map((link) => (
             <Link
               key={link.key}
               href={href(link.href)}
@@ -85,10 +99,10 @@ export function SiteHeader({ locale }: { locale: string }) {
 
         <div className="flex flex-1 items-center justify-end gap-2">
           <Link
-            href={href(LOGIN_HREF)}
+            href={href(nav.loginHref)}
             className="hidden text-sm font-medium whitespace-nowrap text-primary/70 transition-colors hover:text-primary lg:block"
           >
-            Iniciar sesión
+            {copy.login}
           </Link>
 
           <Button
@@ -97,10 +111,10 @@ export function SiteHeader({ locale }: { locale: string }) {
             className="hidden shadow-[0_12px_24px_-14px_rgb(42_49_128/0.9)] sm:inline-flex"
             render={
               <Link
-                href={href(DEMO_HREF)}
+                href={href(nav.demoHref)}
                 onClick={() => track({ name: "cta_demo_click", location: "header" })}
               >
-                Agendar demo
+                {copy.demo}
               </Link>
             }
           />
@@ -108,7 +122,7 @@ export function SiteHeader({ locale }: { locale: string }) {
           <Button
             variant="outline"
             size="icon-lg"
-            aria-label="Abrir menú"
+            aria-label={copy.openMenu}
             aria-expanded={open}
             className="size-11 lg:hidden"
             /* Al apuntar o enfocar ya se descarga: para cuando llega el clic,
@@ -126,7 +140,13 @@ export function SiteHeader({ locale }: { locale: string }) {
           </Button>
 
           {menuReady ? (
-            <MobileMenu open={open} onOpenChange={setOpen} locale={locale} />
+            <MobileMenu
+              open={open}
+              onOpenChange={setOpen}
+              locale={locale}
+              nav={nav}
+              copy={copy}
+            />
           ) : null}
         </div>
       </div>

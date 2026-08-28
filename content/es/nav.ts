@@ -6,13 +6,9 @@
  * sitio) en lugar de crear páginas «en construcción» que no aportan nada.
  */
 
-export type NavLink = {
-  readonly key: string;
-  readonly label: string;
-  readonly href: string;
-};
+import type { NavCopy } from "@/content/types";
 
-export const NAV_LINKS: readonly NavLink[] = [
+export const NAV_LINKS: NavCopy["links"] = [
   { key: "producto", label: "Producto", href: "/producto" },
   { key: "soluciones", label: "Soluciones", href: "/soluciones" },
   { key: "casos", label: "Casos de éxito", href: "/casos-de-exito" },
@@ -23,7 +19,7 @@ export const NAV_LINKS: readonly NavLink[] = [
 export const DEMO_HREF = "/demo";
 export const LOGIN_HREF = "/acceso";
 
-export const FOOTER = {
+export const FOOTER: NavCopy["footer"] = {
   legal: "© 2026 Inncentives | San Pedro Garza García, Nuevo León, México",
   byline: "ICM Solutions by Neitek",
 } as const;

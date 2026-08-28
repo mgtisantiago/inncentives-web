@@ -18,18 +18,22 @@ import {
   SheetContent,
   SheetTitle,
 } from "@/components/ui/sheet";
+import type { NavCopy, UiCopy } from "@/content/types";
 import { Button } from "@/components/ui/button";
-import { DEMO_HREF, LOGIN_HREF, NAV_LINKS } from "@/content/es/nav";
 import { track } from "@/lib/analytics";
 
 export function MobileMenu({
   open,
   onOpenChange,
   locale,
+  nav,
+  copy,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   locale: string;
+  nav: NavCopy;
+  copy: UiCopy["header"];
 }) {
   const href = (path: string) => `/${locale}${path}`;
   const close = () => onOpenChange(false);
@@ -37,10 +41,10 @@ export function MobileMenu({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-sm">
-        <SheetTitle className="sr-only">Menú</SheetTitle>
+        <SheetTitle className="sr-only">{copy.menuTitle}</SheetTitle>
 
-        <nav aria-label="Principal" className="flex flex-col px-6 pt-6">
-          {NAV_LINKS.map((link) => (
+        <nav aria-label={copy.navLabel} className="flex flex-col px-6 pt-6">
+          {nav.links.map((link) => (
             <Link
               key={link.key}
               href={href(link.href)}
@@ -58,13 +62,13 @@ export function MobileMenu({
             nativeButton={false}
             render={
               <Link
-                href={href(DEMO_HREF)}
+                href={href(nav.demoHref)}
                 onClick={() => {
                   track({ name: "cta_demo_click", location: "mobile_menu" });
                   close();
                 }}
               >
-                Agendar demo
+                {copy.demo}
               </Link>
             }
           />
@@ -73,8 +77,8 @@ export function MobileMenu({
             variant="outline"
             nativeButton={false}
             render={
-              <Link href={href(LOGIN_HREF)} onClick={close}>
-                Iniciar sesión
+              <Link href={href(nav.loginHref)} onClick={close}>
+                {copy.login}
               </Link>
             }
           />

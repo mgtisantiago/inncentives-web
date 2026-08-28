@@ -6,7 +6,9 @@
  * para que traducirlo sea copiar este archivo a content/<locale>/ (AGENTS §9).
  */
 
-export const HERO = {
+import type { HomeCopy } from "@/content/types";
+
+export const HERO: HomeCopy["hero"] = {
   title: "Compensación variable sin errores ni retrasos",
   lead: "Automatiza el cálculo, pago y visibilidad de tus incentivos de ventas de principio a fin, con la plataforma ICM de Neitek.",
   primaryCta: "Agendar demo",
@@ -16,13 +18,7 @@ export const HERO = {
 } as const;
 
 /** Las cuatro escenas del recorrido narrado del hero. */
-export type JourneyStep = {
-  readonly label: string;
-  readonly title: string;
-  readonly body: string;
-};
-
-export const JOURNEY: readonly JourneyStep[] = [
+export const JOURNEY: HomeCopy["journey"] = [
   {
     label: "01 · DATOS",
     title: "Todo empieza con una venta",
@@ -45,7 +41,7 @@ export const JOURNEY: readonly JourneyStep[] = [
   },
 ] as const;
 
-export const EXPERIENCIA = {
+export const EXPERIENCIA: HomeCopy["experiencia"] = {
   title: "Gestión de Compensación por Incentivos (ICM)",
   lead: "Con el respaldo de Neitek Innovations en implementación de ICM",
   stats: [
@@ -55,7 +51,7 @@ export const EXPERIENCIA = {
   ],
 } as const;
 
-export const PARTNERS = {
+export const PARTNERS: HomeCopy["partners"] = {
   title: "Partners que respaldan la implementación",
   lead: "Trabajamos con aliados tecnológicos y de consultoría para llevar Inncentives a más equipos. Sección en construcción — espacio propuesto para logos y categorías de partner.",
   logos: [
@@ -66,9 +62,7 @@ export const PARTNERS = {
   ],
 } as const;
 
-export type FeatureIcon = "planes" | "calculo" | "auditoria" | "reporteo";
-
-export const FUNCIONES = {
+export const FUNCIONES: HomeCopy["funciones"] = {
   title: "Funciones claves",
   lead: "Reemplaza procesos manuales con la única plataforma que une ventas y finanzas a la velocidad del negocio.",
   cta: "Ver más funciones",
@@ -94,10 +88,10 @@ export const FUNCIONES = {
       title: "Reporteo en tiempo real",
       body: "Dashboards por rol conectados directo a los datos, con estados de cuenta de primera mano.",
     },
-  ] satisfies readonly { icon: FeatureIcon; title: string; body: string }[],
+  ],
 } as const;
 
-export const CICLO = {
+export const CICLO: HomeCopy["ciclo"] = {
   title: "Todo el ciclo de compensación, en una sola herramienta",
   lead: "Desde la carga de datos hasta la exportación a nómina, sin hojas de cálculo intermedias",
   panels: [
@@ -116,14 +110,10 @@ export const CICLO = {
       title: "Reporteo y API",
       body: "Dashboards en tiempo real para cada rol, más una API para consumir resultados donde los necesites.",
     },
-  ] satisfies readonly {
-    scene: "plan" | "calculo" | "reporteo";
-    title: string;
-    body: string;
-  }[],
+  ],
 } as const;
 
-export const INTEGRACIONES = {
+export const INTEGRACIONES: HomeCopy["integraciones"] = {
   title: "Integraciones con fuentes de datos",
   lead: "Conecta Inncentives con tus herramientas favoritas de recursos humanos, productividad y comunicación para mantener el flujo de datos y el rendimiento en constante mejora.",
   strip: {
@@ -136,7 +126,7 @@ export const INTEGRACIONES = {
   },
 } as const;
 
-export const RESULTADOS = {
+export const RESULTADOS: HomeCopy["resultados"] = {
   title: "Resultados reales, no promesas",
   lead: "Grupo Locsa · Seguridad y vigilancia. 5,000+ colaboradores, compensación variable completamente automatizada.",
   logo: { src: "/cliente-locsa.svg", alt: "Grupo Locsa", width: 191, height: 66 },
@@ -151,7 +141,7 @@ export const RESULTADOS = {
   ctaHref: "/casos-de-exito/locsa",
 } as const;
 
-export const RECURSOS = {
+export const RECURSOS: HomeCopy["recursos"] = {
   title: "Recursos de compensación variable",
   lead: "Guías y artículos sobre compensación variable, sumándose de forma continúa",
   items: [
@@ -193,7 +183,7 @@ export const RECURSOS = {
   ],
 } as const;
 
-export const CTA_FINAL = {
+export const CTA_FINAL: HomeCopy["ctaFinal"] = {
   title: "Ponle fin a los errores de compensación variable",
   primary: "Agendar demo",
   secondary: "Contactar a ventas",

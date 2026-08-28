@@ -433,12 +433,30 @@ export function RoleFlow({ data }: { data: RoleFlowData }) {
 
 export type ConceptScene = "plan" | "calculo" | "reporteo";
 
-const CONCEPT_ALT: Record<ConceptScene, string> = {
-  plan: "Diagrama conceptual: varios componentes de compensación se combinan para formar un plan",
-  calculo:
-    "Diagrama conceptual: los datos entran, las reglas se aplican solas y sale el resultado, repitiéndose cada ciclo",
-  reporteo:
-    "Diagrama conceptual: un mismo cálculo se distribuye a distintos roles y a otros sistemas",
+/**
+ * Texto de las tres figuras. Entra por props y no vive aquí: el componente es
+ * portable (§7) y el idioma lo decide quien lo usa. Sin valores por defecto a
+ * propósito — un respaldo en español haría que un idioma incompleto se viera
+ * correcto y hablara español a medias.
+ *
+ * Topes de caracteres, medidos contra el viewBox de 400×280: las etiquetas
+ * cortas no pasan de 18, los pies de figura no pasan de 40.
+ */
+export type ConceptCopy = {
+  readonly plan: { readonly alt: string; readonly top: string; readonly bottom: string };
+  readonly calculo: {
+    readonly alt: string;
+    /** DATOS · REGLAS · RESULTADO, en ese orden de izquierda a derecha. */
+    readonly steps: readonly [string, string, string];
+    readonly footer: string;
+  };
+  readonly reporteo: {
+    readonly alt: string;
+    readonly top: string;
+    /** Los cuatro destinos; el último se parte en dos líneas. */
+    readonly targets: readonly [string, string, string, string, string];
+    readonly footer: string;
+  };
 };
 
 const labelStyle: CSSProperties = {
@@ -447,13 +465,13 @@ const labelStyle: CSSProperties = {
   fill: ink,
 };
 
-export function ConceptFigure({ scene }: { scene: ConceptScene }) {
+export function ConceptFigure({ scene, copy }: { scene: ConceptScene; copy: ConceptCopy }) {
   return (
     <svg
       className="dg"
       viewBox="0 0 400 280"
       role="img"
-      aria-label={CONCEPT_ALT[scene]}
+      aria-label={copy[scene].alt}
       style={{
         width: "100%",
         height: "auto",
@@ -466,7 +484,7 @@ export function ConceptFigure({ scene }: { scene: ConceptScene }) {
       {scene === "plan" && (
         <>
           <text x={200} y={12} textAnchor="middle" style={labelStyle}>
-            COMPONENTES
+            {copy.plan.top}
           </text>
           {[57, 135, 213, 291].map((x, i) => (
             <g
@@ -523,7 +541,7 @@ export function ConceptFigure({ scene }: { scene: ConceptScene }) {
             />
           ))}
           <text x={200} y={270} textAnchor="middle" style={labelStyle}>
-            UN PLAN
+            {copy.plan.bottom}
           </text>
         </>
       )}
@@ -589,16 +607,16 @@ export function ConceptFigure({ scene }: { scene: ConceptScene }) {
           <rect x={294} y={92} width={56} height={56} rx={16} fill="var(--dg-accent-soft, rgba(245,155,27,.14))" stroke="var(--dg-accent-line, rgba(245,155,27,.5))" strokeWidth={1.5} />
           <path d="M310 120 L318 129 L334 111" fill="none" stroke={accent} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
           <g style={labelStyle} textAnchor="middle">
-            <text x={48} y={196}>DATOS</text>
-            <text x={200} y={196}>REGLAS</text>
-            <text x={322} y={196}>RESULTADO</text>
+            <text x={48} y={196}>{copy.calculo.steps[0]}</text>
+            <text x={200} y={196}>{copy.calculo.steps[1]}</text>
+            <text x={322} y={196}>{copy.calculo.steps[2]}</text>
           </g>
           <g style={{ animation: "dg-spin 9s linear infinite", transformBox: "fill-box", transformOrigin: "center" }}>
             <circle cx={200} cy={234} r={14} fill="none" stroke="var(--dg-line-strong, rgba(42,49,128,.3))" strokeWidth={1.5} strokeDasharray="52 14" />
             <path d="M200 220 L206 226" fill="none" stroke="var(--dg-line-strong, rgba(42,49,128,.3))" strokeWidth={1.5} strokeLinecap="round" />
           </g>
           <text x={200} y={272} textAnchor="middle" style={{ fontWeight: 400, fontSize: 12, fill: muted }}>
-            se repite cada ciclo, sin intervención
+            {copy.calculo.footer}
           </text>
         </>
       )}
@@ -606,7 +624,7 @@ export function ConceptFigure({ scene }: { scene: ConceptScene }) {
       {scene === "reporteo" && (
         <>
           <text x={200} y={16} textAnchor="middle" style={labelStyle}>
-            UN MISMO CÁLCULO
+            {copy.reporteo.top}
           </text>
           {[0, 1.8].map((delay) => (
             <circle
@@ -637,14 +655,14 @@ export function ConceptFigure({ scene }: { scene: ConceptScene }) {
           <path d="M252 175 L269 186 L269 206 L252 217 L235 206 L235 186 Z" fill="var(--dg-brand-soft-2, rgba(42,49,128,.1))" stroke="var(--dg-line-strong, rgba(42,49,128,.24))" strokeWidth={1.5} strokeLinejoin="round" style={{ animation: "dg-glow 5s ease-in-out 1.2s infinite" }} />
           <rect x={332} y={180} width={32} height={32} rx={7} fill="var(--dg-brand-soft-2, rgba(42,49,128,.1))" stroke="var(--dg-line-strong, rgba(42,49,128,.24))" strokeWidth={1.5} transform="rotate(45 348 196)" style={{ animation: "dg-glow 5s ease-in-out 1.8s infinite" }} />
           <g style={{ fontWeight: 400, fontSize: 11, fill: ink }} textAnchor="middle">
-            <text x={52} y={243}>vendedor</text>
-            <text x={148} y={243}>gerente</text>
-            <text x={252} y={243}>finanzas</text>
-            <text x={348} y={243}>otros</text>
-            <text x={348} y={257}>sistemas</text>
+            <text x={52} y={243}>{copy.reporteo.targets[0]}</text>
+            <text x={148} y={243}>{copy.reporteo.targets[1]}</text>
+            <text x={252} y={243}>{copy.reporteo.targets[2]}</text>
+            <text x={348} y={243}>{copy.reporteo.targets[3]}</text>
+            <text x={348} y={257}>{copy.reporteo.targets[4]}</text>
           </g>
           <text x={200} y={276} textAnchor="middle" style={{ fontWeight: 400, fontSize: 12, fill: ink }}>
-            cada quien lo ve donde lo necesita
+            {copy.reporteo.footer}
           </text>
         </>
       )}
@@ -666,7 +684,39 @@ const INTRO_MS = 1000;
 const TELL_MS = 10000;
 const SHOW_MS = 5000;
 
-/** Tarjetas de dato que acompañan a cada escena narrada. */
+/**
+ * Geometría de las tarjetas de dato: cuatro posiciones fijas por escena,
+ * idénticas en las cuatro. No es idioma, así que se queda dentro del
+ * componente; lo que entra por props es únicamente el texto.
+ */
+type ChipSlot = { pos: CSSProperties; delay: number };
+
+const CHIP_SLOTS: readonly [ChipSlot, ChipSlot, ChipSlot, ChipSlot] = [
+  { pos: { left: 56, top: 112, width: 216 }, delay: 0.15 },
+  { pos: { left: 96, top: 372, width: 200 }, delay: 0.45 },
+  { pos: { right: 56, top: 140, width: 212 }, delay: 0.3 },
+  { pos: { right: 96, top: 396, width: 206 }, delay: 0.6 },
+];
+
+/**
+ * Las barras de avance sí cambian por escena —son parte de lo que narra el
+ * diagrama— así que van por escena y por ranura, aparte del texto.
+ */
+const CHIP_BARS: readonly (readonly [number, number, number, number])[] = [
+  [0.58, 0.82, 0.34, 0.18],
+  [0.92, 0.7, 1, 0.66],
+  [1, 0.75, 1, 1],
+  [0.9, 0.98, 1, 0.85],
+];
+
+/** Marca de aviso por escena y ranura: dos tarjetas de cada escena la llevan. */
+const CHIP_WARNS: readonly (readonly [boolean, boolean, boolean, boolean])[] = [
+  [false, false, true, true],
+  [false, true, false, false],
+  [false, false, false, true],
+  [false, false, false, true],
+];
+
 type SceneChipData = {
   pos: CSSProperties;
   tag: string;
@@ -677,32 +727,114 @@ type SceneChipData = {
   warn?: boolean;
 };
 
-const SCENE_ART: readonly SceneChipData[][] = [
-  [
-    { pos: { left: 56, top: 112, width: 216 }, tag: "POS", label: "Sucursal 04", value: "$18,400", bar: 0.58, delay: 0.15 },
-    { pos: { left: 96, top: 372, width: 200 }, tag: "CRM", label: "Contrato 2091", value: "$62,750", bar: 0.82, delay: 0.45 },
-    { pos: { right: 56, top: 140, width: 212 }, tag: "HOJA", label: "cierre_v7.xlsx", value: "$17,900", bar: 0.34, delay: 0.3, warn: true },
-    { pos: { right: 96, top: 396, width: 206 }, tag: "TICKET", label: "Folio 4471", value: "Sin conciliar", bar: 0.18, delay: 0.6, warn: true },
-  ],
-  [
-    { pos: { left: 56, top: 112, width: 216 }, tag: "CUOTA", label: "Julio · día 22", value: "92%", bar: 0.92, delay: 0.15 },
-    { pos: { left: 96, top: 372, width: 200 }, tag: "ACELERADOR", label: "Tramo 3", value: "×1.4", bar: 0.7, delay: 0.45, warn: true },
-    { pos: { right: 56, top: 140, width: 212 }, tag: "REGLA", label: "Escalonado", value: "Aplicada", bar: 1, delay: 0.3 },
-    { pos: { right: 96, top: 396, width: 206 }, tag: "MOTOR", label: "Cálculo continuo", value: "24/7", bar: 0.66, delay: 0.6 },
-  ],
-  [
-    { pos: { left: 56, top: 112, width: 216 }, tag: "COMISIÓN", label: "Julio 2026", value: "$36,880", bar: 1, delay: 0.15 },
-    { pos: { left: 96, top: 372, width: 200 }, tag: "DESGLOSE", label: "3 conceptos", value: "Detallado", bar: 0.75, delay: 0.45 },
-    { pos: { right: 56, top: 140, width: 212 }, tag: "ESTADO", label: "Revisión finanzas", value: "Aprobado", bar: 1, delay: 0.3 },
-    { pos: { right: 96, top: 396, width: 206 }, tag: "¿POR QUÉ?", label: "Trazabilidad", value: "100%", bar: 1, delay: 0.6, warn: true },
-  ],
-  [
-    { pos: { left: 56, top: 112, width: 216 }, tag: "CIERRE", label: "Días por ciclo", value: "5 → 1", bar: 0.9, delay: 0.15 },
-    { pos: { left: 96, top: 372, width: 200 }, tag: "ERRORES", label: "En planes de pago", value: "−98%", bar: 0.98, delay: 0.45 },
-    { pos: { right: 56, top: 140, width: 212 }, tag: "AUDITORÍA", label: "Cada cálculo", value: "100%", bar: 1, delay: 0.3 },
-    { pos: { right: 96, top: 396, width: 206 }, tag: "EQUIPO", label: "Su número, al día", value: "Sin dudas", bar: 0.85, delay: 0.6, warn: true },
-  ],
-];
+/**
+ * Texto del recorrido narrado. Entra por props: el componente es portable
+ * (§7) y no puede tener un idioma dentro.
+ *
+ * Topes medidos contra el lienzo de 1440×620 y contra la composición apilada
+ * de 375: `tag` no pasa de 12 caracteres, `label` de 22, `value` de 14. Por
+ * encima de eso el texto se sale de su tarjeta sin aviso del compilador, así
+ * que el componente lo revisa en desarrollo.
+ */
+export type JourneyChip = {
+  readonly tag: string;
+  readonly label: string;
+  readonly value: string;
+};
+
+export type JourneyRow = readonly [label: string, value: string];
+
+export type JourneyCopy = {
+  /** Cuatro tarjetas por escena, en el mismo orden que `steps`. */
+  readonly chips: readonly (readonly [JourneyChip, JourneyChip, JourneyChip, JourneyChip])[];
+  /** Las tres tarjetas de origen del escenario final. */
+  readonly sources: { readonly tag: string; readonly rows: readonly JourneyRow[] };
+  readonly rules: { readonly tag: string; readonly rows: readonly JourneyRow[] };
+  readonly period: { readonly tag: string; readonly rows: readonly JourneyRow[] };
+  readonly engine: {
+    readonly title: string;
+    readonly value: string;
+    readonly label: string;
+    /** Sólo en la composición apilada, donde no cabe `label`. */
+    readonly labelStacked: string;
+    readonly formula: string;
+  };
+  readonly result: {
+    readonly title: string;
+    readonly live: string;
+    readonly liveStacked: string;
+    readonly eyebrow: string;
+    readonly symbol: string;
+    /** La parte fija del importe; los dos últimos dígitos giran. */
+    readonly amountPrefix: string;
+    /** El importe completo, para la composición apilada, que no anima. */
+    readonly amountStacked: string;
+    readonly currency: string;
+    readonly note: readonly [before: string, strong: string, after: string];
+    readonly approved: string;
+    readonly why: string;
+  };
+  /** Las tres personas del listado. El chip sale de `warn`, no se repite. */
+  readonly people: readonly {
+    readonly initials: string;
+    readonly name: string;
+    readonly amount: string;
+    readonly warn?: boolean;
+  }[];
+  readonly stacked: {
+    readonly sourcesTitle: string;
+    readonly chips: readonly { readonly text: string; readonly warn: boolean }[];
+  };
+  readonly controls: {
+    readonly intro: string;
+    readonly done: string;
+    readonly prev: string;
+    readonly next: string;
+    readonly play: string;
+    readonly pause: string;
+    readonly restart: string;
+    /**
+     * Patrón del nombre accesible de cada punto: «Escena 2 de 4: …».
+     *
+     * Es una plantilla con marcadores y no una función porque el componente es
+     * cliente: una función no cruza la frontera Server/Client. Y es una
+     * plantilla completa, no tres fragmentos concatenados, porque el orden de
+     * las palabras cambia de un idioma a otro.
+     *
+     * Marcadores: {n}, {total}, {title}.
+     */
+    readonly scene: string;
+  };
+};
+
+/** Topes de texto de las tarjetas, verificados en desarrollo. */
+const CHIP_LIMITS = { tag: 12, label: 22, value: 14 } as const;
+
+function warnIfChipOverflow(chip: JourneyChip, scene: number, index: number) {
+  if (process.env.NODE_ENV === "production") return;
+  for (const field of ["tag", "label", "value"] as const) {
+    const text = chip[field];
+    if (text.length > CHIP_LIMITS[field]) {
+      console.warn(
+        `[HeroJourney] chips[${scene}][${index}].${field}: ${text.length}/${CHIP_LIMITS[field]} — "${text}". Se sale de la tarjeta.`,
+      );
+    }
+  }
+}
+
+function sceneChips(copy: JourneyCopy, scene: number): readonly SceneChipData[] {
+  const chips = copy.chips[scene];
+  if (!chips) return [];
+  return chips.map((chip, i) => {
+    warnIfChipOverflow(chip, scene, i);
+    return {
+      ...CHIP_SLOTS[i],
+      ...chip,
+      bar: CHIP_BARS[scene]?.[i] ?? 0.5,
+      warn: CHIP_WARNS[scene]?.[i] ?? false,
+    };
+  });
+}
 
 function SceneChip({
   chip,
@@ -775,9 +907,11 @@ const ctrlButton: CSSProperties = {
 export function HeroJourney({
   steps,
   caption,
+  copy,
 }: {
   steps: readonly JourneyStep[];
   caption: string;
+  copy: JourneyCopy;
 }) {
   const liveId = useId();
   const [step, setStep] = useState(1);
@@ -935,9 +1069,9 @@ export function HeroJourney({
             </div>
 
             {[
-              { left: 56, top: 132, width: 200, dur: 7, delay: 0, tone: accent, tag: "VENTAS", rows: [["POS · Suc. 04", "$18,400"], ["CRM · Contrato 2091", "$62,750"]] },
-              { left: 26, top: 308, width: 182, dur: 8.5, delay: 0.6, tone: "var(--dg-accent-mid, rgba(245,155,27,.55))", tag: "REGLAS", rows: [["Cuota trimestral", "92 %"], ["Acelerador >100 %", "1.4×"]] },
-              { left: 56, top: 480, width: 196, dur: 6.4, delay: 1.2, tone: "var(--dg-accent-soft-2, rgba(245,155,27,.3))", tag: "PERIODO", rows: [["Julio · día 22 de 31", "71 %"]] },
+              { left: 56, top: 132, width: 200, dur: 7, delay: 0, tone: accent, bar: false, ...copy.sources },
+              { left: 26, top: 308, width: 182, dur: 8.5, delay: 0.6, tone: "var(--dg-accent-mid, rgba(245,155,27,.55))", bar: false, ...copy.rules },
+              { left: 56, top: 480, width: 196, dur: 6.4, delay: 1.2, tone: "var(--dg-accent-soft-2, rgba(245,155,27,.3))", bar: true, ...copy.period },
             ].map((card) => (
               <div
                 key={card.tag}
@@ -961,11 +1095,11 @@ export function HeroJourney({
                         <span style={{ fontWeight: 500 }}>{value}</span>
                       </div>
                     ))}
-                    {card.tag === "PERIODO" && (
+                    {card.bar ? (
                       <div style={{ height: 3, borderRadius: 99, background: "var(--dg-brand-soft, rgba(42,49,128,.13))", overflow: "hidden" }}>
                         <div style={{ width: "71%", height: "100%", background: "var(--dg-accent-bar, rgba(245,155,27,.75))" }} />
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -990,18 +1124,18 @@ export function HeroJourney({
               <div style={{ position: "absolute", inset: 0, height: 180, background: "linear-gradient(180deg,transparent,var(--dg-accent-soft, rgba(245,155,27,.18)),transparent)", animation: "dg-sweep 4.6s cubic-bezier(.4,0,.6,1) infinite" }} />
               <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 5 }}>
                 <div style={{ fontWeight: 700, fontSize: 20, lineHeight: 1, letterSpacing: ".24em", color: brand }}>{steps[1]?.label}</div>
-                <div style={{ fontWeight: 400, fontSize: 12, lineHeight: 1.4, color: ink, maxWidth: 180 }}>Cálculos automatizados</div>
+                <div style={{ fontWeight: 400, fontSize: 12, lineHeight: 1.4, color: ink, maxWidth: 180 }}>{copy.engine.title}</div>
               </div>
               <div style={{ position: "relative", alignSelf: "center", width: 150, height: 150, borderRadius: "50%", border: `1px solid ${line}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <div style={{ position: "absolute", inset: -1, borderRadius: "50%", border: "1.5px solid transparent", borderTopColor: accent, borderRightColor: "var(--dg-accent-mid, rgba(245,155,27,.35))", animation: "dg-tick 4.6s linear infinite" }} />
                 <div style={{ position: "absolute", inset: 18, borderRadius: "50%", border: `1px dashed ${line}`, animation: "dg-counter-spin 30s linear infinite" }} />
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-                  <span style={{ fontWeight: 600, fontSize: 24, lineHeight: 1, color: brand, letterSpacing: "-.02em" }}>24/7</span>
-                  <span style={{ fontWeight: 500, fontSize: 8, lineHeight: 1, letterSpacing: ".14em", color: brand, whiteSpace: "nowrap" }}>MOTOR DE CÁLCULO</span>
+                  <span style={{ fontWeight: 600, fontSize: 24, lineHeight: 1, color: brand, letterSpacing: "-.02em" }}>{copy.engine.value}</span>
+                  <span style={{ fontWeight: 500, fontSize: 8, lineHeight: 1, letterSpacing: ".14em", color: brand, whiteSpace: "nowrap" }}>{copy.engine.label}</span>
                 </div>
               </div>
               <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 7 }}>
-                <div style={{ fontWeight: 700, fontSize: 10, lineHeight: 1.5, color: ink, whiteSpace: "nowrap" }}>cuota × logro × acelerador 1.4×</div>
+                <div style={{ fontWeight: 700, fontSize: 10, lineHeight: 1.5, color: ink, whiteSpace: "nowrap" }}>{copy.engine.formula}</div>
                 <div style={{ display: "flex", gap: 5 }}>
                   <div style={{ flex: 1, height: 3, borderRadius: 99, background: accent, transformOrigin: "left", animation: "dg-bar-grow 3.6s ease-in-out infinite" }} />
                   <div style={{ flex: 1, height: 3, borderRadius: 99, background: "var(--dg-brand-soft, rgba(42,49,128,.16))" }} />
@@ -1016,19 +1150,19 @@ export function HeroJourney({
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <div style={{ fontWeight: 700, fontSize: 20, lineHeight: 1, letterSpacing: ".24em", color: brand }}>{steps[2]?.label}</div>
-                  <div style={{ fontWeight: 400, fontSize: 12, lineHeight: 1.4, color: ink }}>Tus números en vivo, con total visibilidad</div>
+                  <div style={{ fontWeight: 400, fontSize: 12, lineHeight: 1.4, color: ink }}>{copy.result.title}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 999, background: "var(--dg-accent-soft, rgba(245,155,27,.1))", border: "1px solid var(--dg-accent-line, rgba(245,155,27,.26))", whiteSpace: "nowrap" }}>
                   <span style={{ width: 6, height: 6, borderRadius: "50%", background: accent, animation: "dg-shimmer 1.8s ease-in-out infinite" }} />
-                  <span style={{ fontWeight: 600, fontSize: 10, lineHeight: 1, letterSpacing: ".08em", color: accentInk }}>RECALCULADO HACE 3 S</span>
+                  <span style={{ fontWeight: 600, fontSize: 10, lineHeight: 1, letterSpacing: ".08em", color: accentInk }}>{copy.result.live}</span>
                 </div>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                <span style={{ fontWeight: 500, fontSize: 9, lineHeight: 1, letterSpacing: ".18em", color: brand }}>COMISIÓN DEL PERIODO</span>
+                <span style={{ fontWeight: 500, fontSize: 9, lineHeight: 1, letterSpacing: ".18em", color: brand }}>{copy.result.eyebrow}</span>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 3, height: 52, color: ink }}>
-                  <span style={{ fontWeight: 500, fontSize: 26, lineHeight: "52px", color: muted, height: 52 }}>$</span>
-                  <span style={{ fontWeight: 700, fontSize: 52, lineHeight: "52px", letterSpacing: "-.045em", height: 52 }}>184,9</span>
+                  <span style={{ fontWeight: 500, fontSize: 26, lineHeight: "52px", color: muted, height: 52 }}>{copy.result.symbol}</span>
+                  <span style={{ fontWeight: 700, fontSize: 52, lineHeight: "52px", letterSpacing: "-.045em", height: 52 }}>{copy.result.amountPrefix}</span>
                   {[
                     { digits: ["2", "3", "4", "5", "6"], anim: "dg-roll 7s cubic-bezier(.7,0,.3,1) infinite" },
                     { digits: ["0", "2", "4", "6", "8"], anim: "dg-roll 1.4s steps(1,end) infinite" },
@@ -1041,24 +1175,22 @@ export function HeroJourney({
                       </span>
                     </span>
                   ))}
-                  <span style={{ fontWeight: 500, fontSize: 12, lineHeight: "52px", letterSpacing: ".12em", color: muted, height: 52, paddingLeft: 6 }}>MXN</span>
+                  <span style={{ fontWeight: 500, fontSize: 12, lineHeight: "52px", letterSpacing: ".12em", color: muted, height: 52, paddingLeft: 6 }}>{copy.result.currency}</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                   <div style={{ flex: "0 0 150px", height: 5, borderRadius: 99, background: "var(--dg-brand-soft, rgba(42,49,128,.13))", overflow: "hidden" }}>
                     <div style={{ height: "100%", borderRadius: 99, background: accent, transformOrigin: "left", animation: "dg-bar-grow 6s ease-in-out infinite" }} />
                   </div>
                   <span style={{ fontWeight: 400, fontSize: 11, lineHeight: 1.35, color: muted, whiteSpace: "nowrap" }}>
-                    se actualizó con <b style={{ color: ink, fontWeight: 600, padding: "0 3px" }}>2 ventas nuevas</b> y el acelerador
+                    {copy.result.note[0]}
+                    <b style={{ color: ink, fontWeight: 600, padding: "0 3px" }}>{copy.result.note[1]}</b>
+                    {copy.result.note[2]}
                   </span>
                 </div>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", borderTop: `1px solid ${lineSoft}` }}>
-                {[
-                  { initials: "MR", name: "Mariana Rosas", amount: "$41,300", chip: "¿Por qué?", warn: true },
-                  { initials: "JP", name: "Jorge Pérez", amount: "$28,145", chip: "Aprobado" },
-                  { initials: "AC", name: "Ana Caballero", amount: "$36,880", chip: "Aprobado", last: true },
-                ].map((row) => (
+                {copy.people.map((row, i) => (
                   <div
                     key={row.initials}
                     style={{
@@ -1067,7 +1199,7 @@ export function HeroJourney({
                       alignItems: "center",
                       gap: 12,
                       padding: "9px 0",
-                      borderBottom: row.last ? undefined : `1px solid ${lineSoft}`,
+                      borderBottom: i === copy.people.length - 1 ? undefined : `1px solid ${lineSoft}`,
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
@@ -1088,7 +1220,7 @@ export function HeroJourney({
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {row.chip}
+                      {row.warn ? copy.result.why : copy.result.approved}
                     </span>
                   </div>
                 ))}
@@ -1184,7 +1316,7 @@ export function HeroJourney({
                   ))}
                 </svg>
 
-                {SCENE_ART[Math.min(step, steps.length) - 1]?.map((chip, i) => (
+                {sceneChips(copy, Math.min(step, steps.length) - 1).map((chip, i) => (
                   <SceneChip key={chip.tag} chip={chip} index={i} />
                 ))}
               </div>
@@ -1228,14 +1360,17 @@ export function HeroJourney({
             onFocusCapture={() => setPlaying(false)}
           >
             <span style={{ fontWeight: 600, fontSize: 10, lineHeight: 1, letterSpacing: ".18em", color: brand, whiteSpace: "nowrap" }}>
-              {phase === "intro" ? "EL RECORRIDO" : done ? "RECORRIDO COMPLETO" : current.label}
+              {phase === "intro" ? copy.controls.intro : done ? copy.controls.done : current.label}
             </span>
 
             <ol style={{ display: "flex", alignItems: "center", gap: 5, listStyle: "none", margin: 0, padding: 0 }}>
               {steps.map((s, i) => (
                 <li key={s.label} style={dot(i + 1)} aria-current={step === i + 1 && !done ? "step" : undefined}>
                   <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
-                    {`Escena ${i + 1} de ${steps.length}: ${s.title}`}
+                    {copy.controls.scene
+                      .replace("{n}", String(i + 1))
+                      .replace("{total}", String(steps.length))
+                      .replace("{title}", s.title)}
                   </span>
                 </li>
               ))}
@@ -1244,7 +1379,7 @@ export function HeroJourney({
             <div style={{ width: 1, height: 20, background: line }} />
 
             <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <button type="button" onClick={onPrev} aria-label="Escena anterior" style={ctrlButton}>
+              <button type="button" onClick={onPrev} aria-label={copy.controls.prev} style={ctrlButton}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
@@ -1252,7 +1387,7 @@ export function HeroJourney({
               <button
                 type="button"
                 onClick={onToggle}
-                aria-label={done ? "Reiniciar el recorrido" : playing ? "Pausar el recorrido" : "Reproducir el recorrido"}
+                aria-label={done ? copy.controls.restart : playing ? copy.controls.pause : copy.controls.play}
                 style={{ ...ctrlButton, width: 38, height: 38, background: brand, color: surface, boxShadow: "0 10px 20px -10px var(--dg-shadow, rgba(42,49,128,.9))" }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1271,7 +1406,7 @@ export function HeroJourney({
                   )}
                 </svg>
               </button>
-              <button type="button" onClick={onNext} aria-label="Escena siguiente" style={ctrlButton}>
+              <button type="button" onClick={onNext} aria-label={copy.controls.next} style={ctrlButton}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M9 5l7 7-7 7" />
                 </svg>
@@ -1305,7 +1440,7 @@ export function HeroJourney({
       </ol>
 
       {/* Pantallas chicas: la composición apilada del diseño, con texto real. */}
-      <HeroStack steps={steps} />
+      <HeroStack steps={steps} copy={copy} />
     </div>
   );
 }
@@ -1320,7 +1455,7 @@ const Arrow = () => (
   </div>
 );
 
-function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
+function HeroStack({ steps, copy }: { steps: readonly JourneyStep[]; copy: JourneyCopy }) {
   const card: CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -1341,9 +1476,9 @@ function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
     <div className="dg-sm" style={{ flexDirection: "column", gap: 0, width: "100%", fontFamily: font }}>
       <div style={card}>
         <span style={eyebrow}>{steps[0]?.label}</span>
-        <span style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.35, color: ink }}>Todo lo que entra, sin capturas manuales</span>
+        <span style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.35, color: ink }}>{copy.stacked.sourcesTitle}</span>
         <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-          {[["POS · Suc. 04", "$18,400"], ["CRM · Contrato 2091", "$62,750"]].map(([name, value]) => (
+          {copy.sources.rows.map(([name, value]) => (
             <div key={name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: surface, border: `1px solid ${lineSoft}`, borderRadius: 11, padding: "13px 15px" }}>
               <span style={{ fontWeight: 500, fontSize: 12.5, lineHeight: 1.3, color: muted, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
               <span style={{ fontWeight: 700, fontSize: 14, lineHeight: 1, color: ink, flex: "none" }}>{value}</span>
@@ -1351,11 +1486,7 @@ function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
           ))}
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {[
-            { text: "Cuota trimestral · 92 %", warn: false },
-            { text: "Acelerador 1.4×", warn: true },
-            { text: "Julio · día 22 de 31", warn: false },
-          ].map((chip) => (
+          {copy.stacked.chips.map((chip) => (
             <span
               key={chip.text}
               style={{
@@ -1381,13 +1512,13 @@ function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
           <div style={{ position: "relative", width: 86, height: 86, flex: "none", borderRadius: "50%", border: "1px solid rgba(255,255,255,.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ position: "absolute", inset: -1, borderRadius: "50%", border: "2px solid transparent", borderTopColor: accent, borderRightColor: "var(--dg-accent-mid, rgba(245,155,27,.4))", animation: "dg-tick 4.6s linear infinite" }} />
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-              <span style={{ fontWeight: 700, fontSize: 19, lineHeight: 1, color: surface }}>24/7</span>
-              <span style={{ fontWeight: 600, fontSize: 7.5, lineHeight: 1, letterSpacing: ".14em", color: "rgba(255,255,255,.75)" }}>SIN CIERRE</span>
+              <span style={{ fontWeight: 700, fontSize: 19, lineHeight: 1, color: surface }}>{copy.engine.value}</span>
+              <span style={{ fontWeight: 600, fontSize: 7.5, lineHeight: 1, letterSpacing: ".14em", color: "rgba(255,255,255,.75)" }}>{copy.engine.labelStacked}</span>
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
-            <span style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.35, color: surface }}>Cálculos automatizados</span>
-            <span style={{ fontWeight: 500, fontSize: 11.5, lineHeight: 1.4, color: "rgba(255,255,255,.75)" }}>cuota × logro × acelerador 1.4×</span>
+            <span style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.35, color: surface }}>{copy.engine.title}</span>
+            <span style={{ fontWeight: 500, fontSize: 11.5, lineHeight: 1.4, color: "rgba(255,255,255,.75)" }}>{copy.engine.formula}</span>
             <div style={{ display: "flex", gap: 5 }}>
               <div style={{ flex: 1, height: 3, borderRadius: 99, background: accent, transformOrigin: "left", animation: "dg-bar-grow 3.6s ease-in-out infinite" }} />
               <div style={{ flex: 1, height: 3, borderRadius: 99, background: "rgba(255,255,255,.2)" }} />
@@ -1404,24 +1535,32 @@ function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
           <span style={eyebrow}>{steps[2]?.label}</span>
           <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600, fontSize: 9.5, lineHeight: 1, letterSpacing: ".06em", color: brand, background: "var(--dg-brand-soft, rgba(42,49,128,.09))", borderRadius: 999, padding: "7px 10px", flex: "none" }}>
             <span style={{ width: 5, height: 5, borderRadius: "50%", background: accent, animation: "dg-shimmer 1.8s ease-in-out infinite" }} />
-            EN VIVO
+            {copy.result.liveStacked}
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          <span style={{ fontWeight: 600, fontSize: 10, lineHeight: 1, letterSpacing: ".13em", color: muted }}>COMISIÓN DEL PERIODO</span>
+          <span style={{ fontWeight: 600, fontSize: 10, lineHeight: 1, letterSpacing: ".13em", color: muted }}>{copy.result.eyebrow}</span>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-            <span style={{ fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-.03em", color: ink }}>$184,920</span>
-            <span style={{ fontWeight: 600, fontSize: 12, lineHeight: 1, color: muted }}>MXN</span>
+            <span style={{ fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-.03em", color: ink }}>{copy.result.amountStacked}</span>
+            <span style={{ fontWeight: 600, fontSize: 12, lineHeight: 1, color: muted }}>{copy.result.currency}</span>
           </div>
           <span style={{ fontWeight: 400, fontSize: 12.5, lineHeight: 1.5, color: muted }}>
-            se actualizó con <strong style={{ fontWeight: 700, color: brand }}>2 ventas nuevas</strong> y el acelerador
+            {copy.result.note[0]}
+            <strong style={{ fontWeight: 700, color: brand }}>{copy.result.note[1]}</strong>
+            {copy.result.note[2]}
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {[
-            { initials: "MR", name: "Mariana Rosas", right: "$41,300", chip: false },
-            { initials: "JP", name: "Jorge Pérez", right: "¿Por qué?", chip: true },
-          ].map((row) => (
+          {copy.people.slice(0, 2).map((person, i) => {
+            const row = {
+              initials: person.initials,
+              name: person.name,
+              /* La segunda fila muestra el chip en vez del importe: es la que
+                 hace visible que un número se puede cuestionar. */
+              right: i === 1 ? copy.result.why : person.amount,
+              chip: i === 1,
+            };
+            return (
             <div key={row.initials} style={{ display: "flex", alignItems: "center", gap: 11, background: surface, border: `1px solid ${lineSoft}`, borderRadius: 11, padding: "12px 14px" }}>
               <span style={{ width: 30, height: 30, borderRadius: "50%", background: row.chip ? "var(--dg-brand-soft, rgba(42,49,128,.14))" : brand, color: row.chip ? brand : surface, fontWeight: 700, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
                 {row.initials}
@@ -1433,7 +1572,8 @@ function HeroStack({ steps }: { steps: readonly JourneyStep[] }) {
                 <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1, color: ink, flex: "none" }}>{row.right}</span>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
