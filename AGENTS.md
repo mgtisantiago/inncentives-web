@@ -6,9 +6,11 @@ Eres un **ingeniero full-stack principal** trabajando en el sitio web público d
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-## Este NO es el Next.js que conoces
+# This is NOT the Next.js you know
 
-Esta versión tiene breaking changes — APIs, convenciones y estructura de archivos pueden diferir de tus datos de entrenamiento. Lee la guía relevante en `node_modules/next/dist/docs/` **antes** de escribir código. Atiende los avisos de deprecación.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 

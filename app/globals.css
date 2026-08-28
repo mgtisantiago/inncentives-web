@@ -2,14 +2,36 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * El sitio es light-only: el diseño no define modo oscuro.
+ * La variante `dark` se deja anclada a la clase `.dark` (que nunca se aplica)
+ * en lugar de eliminarla: si se quitara, Tailwind volvería a su variante por
+ * defecto `prefers-color-scheme`, y las reglas `dark:` que traen las
+ * primitivas de shadcn se activarían solas en un sistema en modo oscuro.
+ */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+
+  /* Tipografía. Space Grotesk titula, IBM Plex Sans es el cuerpo. */
+  --font-sans: var(--font-plex);
+  --font-heading: var(--font-grotesk);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+
+  /*
+   * Tailwind se detiene en text-xs (12px) y el diseño tiene una capa entera de
+   * eyebrows a 10px. Es la única adición a la escala tipográfica: todo lo demás
+   * sale de la escala de la casa, que ya resuelve tamaño y line-height juntos.
+   */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1.2;
+  --text-2xs--letter-spacing: 0.14em;
+
+  /* El contenedor del diseño es de 1440px; el tope de Tailwind es 7xl (1280). */
+  --container-page: 90rem;
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +61,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /*
+   * El naranja de marca NO se mapea a --accent. En shadcn, --accent es la
+   * superficie de hover de menús, Select, Command y NavigationMenu: ponerle el
+   * naranja dejaría cada hover del sitio en naranja. Va como token propio.
+   */
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-foreground: var(--brand-accent-foreground);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,75 +77,71 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /*
+   * Las elevaciones normales usan la escala de Tailwind (shadow-xs/sm/md).
+   * Sólo estas dos son de marca —van teñidas del azul— y son lo que hace que
+   * el lienzo del hero se sienta suspendido sobre la página.
+   */
+  --shadow-stage: 0 60px 100px -50px --alpha(var(--primary) / 50%);
+  --shadow-lift: 0 22px 40px -26px --alpha(var(--primary) / 45%);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --background: #ffffff;
+  --foreground: #1a1a1a;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+
+  --primary: #2a3180;
+  --primary-foreground: #ffffff;
+
+  /* El crema del diseño: bandas, paneles y superficies de reposo. */
+  --secondary: #faf8f5;
+  --secondary-foreground: #1a1a1a;
+  --muted: #faf8f5;
+
+  /*
+   * Un solo gris de texto secundario. El diseño resolvía esto con seis alfas
+   * distintos del negro (.42 .45 .5 .58 .6 .62), tres de los cuales no
+   * alcanzaban AA. Fijar el umbral una vez, en el token, hace imposible que el
+   * mismo texto quede en tres grises según la sección. 4.6:1 sobre blanco.
+   */
+  --muted-foreground: #6b6b6b;
+
+  /* Papel de shadcn: superficie de hover. No es el acento de marca. */
+  --accent: #f5f5f5;
+  --accent-foreground: #1a1a1a;
+
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #2a3180;
+
+  --brand-accent: #f59b1b;
+  --brand-accent-foreground: #8a5200;
+
+  --chart-1: #2a3180;
+  --chart-2: #f59b1b;
+  --chart-3: #6b6b6b;
+  --chart-4: #faf8f5;
+  --chart-5: #1a1a1a;
+
+  /* 14px: el radio de tarjeta del diseño. Los demás se derivan. */
+  --radius: 0.875rem;
+
+  --sidebar: #faf8f5;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #2a3180;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #2a3180;
 }
 
 @layer base {
@@ -126,5 +153,43 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+  /*
+   * Red de seguridad: ninguna sección debe desbordar, pero un lienzo escalado o
+   * una tira de logos mal medida no puede provocar scroll horizontal.
+   */
+  html {
+    overflow-x: clip;
+  }
+}
+
+/*
+ * Marquee de integraciones. Vive aquí y no con los diagramas porque es una
+ * animación de sección, no de un componente portable: la tira de logos es un
+ * <img> y el desplazamiento pertenece a la página.
+ */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /*
+     * Una copia (858px) más su hueco (gap-6 = 24px): el bucle es continuo.
+     *
+     * El hueco no es decorativo, está medido: dentro de la tira los logos se
+     * separan ~33px, y la imagen aporta ~9px de aire propio en sus orillas. Con
+     * 24px la costura entre copias respira igual que el interior; con los 96px
+     * de antes se abría un blanco tres veces mayor, y eso era lo que se leía
+     * como que la tira estaba cortada.
+     */
+    transform: translateX(-882px);
   }
 }

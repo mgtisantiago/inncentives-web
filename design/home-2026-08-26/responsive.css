@@ -1,0 +1,156 @@
+/* Reglas responsive compartidas por todas las páginas del sitio.
+   Depende de: #page-root en el contenedor raíz y de las clases
+   .rw (fila con gutters), .g2/.g3/.g4 (grids), .cta-actions (botonera).
+
+   Los gutters horizontales los pone .rw cuando la sección la usa como fila
+   interior (index.html), y la propia <section> cuando no la hay (el resto de
+   páginas). Por eso el padding lateral se aplica con :not(:has(.rw)): así una
+   sección nunca acumula el gutter dos veces. El padding vertical sí va a
+   todas. Para excluir una sección del gutter (lienzos a sangre, sticky de
+   ancho completo) basta con anularlo en el <style> de la página. */
+
+@media (max-width: 1279px){
+  #page-root{width:100% !important;max-width:100% !important}
+  #page-root section:not(:has(.rw)){padding-left:56px !important;padding-right:56px !important}
+  .rw{padding-left:56px !important;padding-right:56px !important}
+  #page-root h1,#page-root h2,#page-root h3,#page-root p,#page-root span{max-width:100% !important}
+  #page-root img{max-width:100%}
+}
+
+@media (max-width: 1023px){
+  #page-root section:not(:has(.rw)){padding-left:32px !important;padding-right:32px !important}
+  .rw{padding-left:32px !important;padding-right:32px !important}
+  #page-root h1{font-size:44px !important}
+  /* Los h2 de sección van de 64-70px en escritorio: 36px es el escalón que
+     mantiene la jerarquía en tablet sin desbordar. Bajar más los aplana
+     contra los h3 (20px) y contra el cuerpo de texto. */
+  #page-root h2{font-size:36px !important;line-height:1.18 !important}
+  #page-root h3{font-size:20px !important}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .only-lg{display:none !important}
+  .only-sm{display:flex !important}
+}
+
+@media (max-width: 767px){
+  #page-root section:not(:has(.rw)){padding-left:24px !important;padding-right:24px !important}
+  .rw{padding-left:24px !important;padding-right:24px !important}
+  #page-root h1{font-size:34px !important;line-height:1.12 !important;letter-spacing:-.025em !important}
+  #page-root h2{font-size:30px !important;line-height:1.2 !important}
+  #page-root h3{font-size:24px !important}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr) !important}
+  .cta-actions,.hero-cta{flex-direction:column !important;align-items:stretch !important;width:100% !important;gap:10px !important}
+  .cta-actions a,.hero-cta a{text-align:center;padding:17px 20px !important;font-size:15px !important;white-space:normal !important}
+  .cta-actions{max-width:420px;margin-left:auto;margin-right:auto}
+}
+
+@media (max-width: 479px){
+  #page-root section:not(:has(.rw)){padding-left:16px !important;padding-right:16px !important}
+  .rw{padding-left:16px !important;padding-right:16px !important}
+}
+
+/* Párrafos de entrada (.lead): el bajante de un hero o de una sección, a 20px
+   en escritorio. El resto de los <p> son texto corrido de 13-16px y no deben
+   tocarse, por eso la escala va en una clase y no en el selector `p`.
+   El 20px base vive en el style inline del párrafo, como el resto del sitio;
+   aquí sólo se define cómo baja. */
+@media (max-width: 1023px){
+  #page-root .lead{font-size:18px !important;line-height:1.55 !important}
+}
+@media (max-width: 767px){
+  #page-root .lead{font-size:16px !important;line-height:1.6 !important}
+}
+
+/* Banda CTA de cierre (.cta-card + .cta-title + .cta-actions).
+   El titular es de escala hero (46-64px), así que no puede caer al escalón
+   genérico de h3 (20px en tablet): lleva clase propia para ganarle en
+   especificidad y baja en su propia escala. La caja siempre ocupa el 100%
+   del ancho de contenido; en pantallas chicas se le recorta el padding y el
+   radio para que no se coma el gutter de la página.
+
+   El fondo vive aquí y no en el style inline de cada página: es la misma
+   banda repetida en cinco plantillas y sólo cambia por breakpoint. En
+   teléfono pierde el tono crema y se funde con el blanco de la página, para
+   no dejar un bloque de color pegado al footer en pantallas angostas. */
+#page-root .cta-card{width:100% !important;box-sizing:border-box;background:#FAF8F5}
+@media (max-width: 1023px){
+  #page-root .cta-title{font-size:38px !important;line-height:1.16 !important}
+  #page-root .cta-card{padding:52px 32px !important;border-radius:16px !important;gap:26px !important}
+}
+@media (max-width: 767px){
+  #page-root .cta-title{font-size:30px !important;line-height:1.2 !important;letter-spacing:-.02em !important}
+  #page-root .cta-card{padding:40px 24px !important;gap:22px !important;background:#FFFFFF}
+  /* Formulario de la banda (newsletter en recursos): el campo es de 320px
+     fijos, que sumado a los gutters desborda un teléfono de 390px. En columna
+     y a ancho completo queda igual que la botonera de las demás bandas. */
+  #page-root .cta-form{flex-direction:column !important;align-items:stretch !important;width:100% !important;gap:12px !important}
+  #page-root .cta-form > div{width:100% !important}
+}
+@media (max-width: 479px){
+  #page-root .cta-title{font-size:26px !important}
+  #page-root .cta-card{padding:32px 20px !important;border-radius:14px !important}
+}
+
+/* split heroes */
+/* Cualquier fila partida con hijos de ancho fijo pasa a columna en tablet. */
+@media (max-width: 1279px){
+  #page-root .split{flex-wrap:wrap !important;padding:32px !important}
+}
+@media (max-width: 1023px){
+  #page-root .split{flex-direction:column !important;align-items:stretch !important;gap:36px !important}
+  /* Texto y visual comparten ancho y ejes desde tablet hacia abajo. */
+  #page-root .split > *,#page-root .split-fit{width:100% !important;max-width:100% !important;flex:0 0 auto !important;margin-left:0 !important;margin-right:0 !important}
+  /* el panel refluye: nada de escalado, el texto conserva su tamaño real */
+  #page-root .split-fit{zoom:1 !important;height:auto !important;min-height:0 !important}
+  #page-root .split-fit > *{width:100% !important;box-sizing:border-box}
+}
+
+/* Paneles de ancho fijo (visuales con hijos posicionados): se escalan,
+   no se estiran, para no romper su composición interna. */
+/* zoom (no transform): el alto real se recalcula, así nada se encima. */
+@media (max-width: 767px){
+  /* Texto y visual comparten el mismo ancho y los mismos márgenes. */
+  #page-root .split{padding:20px !important}
+  #page-root .split > *,#page-root .split-fit{width:100% !important;max-width:100% !important;margin-left:0 !important;margin-right:0 !important}
+}
+@media (max-width: 599px){
+  /* rejillas internas del visual: una sola columna en teléfono */
+  #page-root .split-fit [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr) !important}
+  #page-root .split-fit [style*="min-height"]{min-height:0 !important}
+}
+
+/* Diagramas conceptuales de roles (#roles). El lienzo (.rol-canvas) es una
+   composición absoluta de 1000x440: no refluye, así que se escala entera con
+   zoom mientras quepa. Por debajo de 768px ni el zoom alcanza (el texto queda
+   ilegible), así que se cambia al diagrama apilado vertical (.rol-stack). */
+@media (max-width: 1439px){
+  #page-root .rol-canvas{zoom:.95}
+}
+@media (max-width: 1279px){
+  #page-root .rol-canvas{zoom:.8}
+}
+@media (max-width: 1023px){
+  #page-root .rol-canvas{zoom:.62}
+  /* El submenú se pega justo bajo el header ya encogido (70px desde tablet,
+     68px en teléfono). !important porque el top va en el style inline. */
+  #page-root .roles-sticky,#page-root .subnav{top:70px !important}
+  #page-root .rol-head{flex-direction:column !important;align-items:flex-start !important;gap:14px !important}
+}
+@media (max-width: 767px){
+  #page-root .roles-sticky,#page-root .subnav{top:68px !important}
+  /* Pestañas del submenú: un punto menos y menos aire entre ellas en teléfono. */
+  #page-root .subnav button{font-size:14px !important;padding-top:11px !important;padding-bottom:9px !important}
+  #page-root .subnav > div:first-child{gap:20px !important}
+  #page-root .rol-stage{display:none !important}
+  #page-root .rol-stack{display:flex !important}
+  #page-root .rol-block{gap:22px !important}
+}
+
+/* Diagramas de rol de soluciones.html. El SVG (.cdiag) es una composición
+   horizontal de 696x508: en tableta y escritorio se lee bien, pero al ancho
+   de un teléfono su tipografía queda por debajo de los 8px reales. Por eso
+   a partir de 767px se cambia por la misma versión apilada en HTML que usa
+   index.html en su sección de roles (.cdiag-sm). */
+@media (max-width: 767px){
+  #page-root .cdiag-lg{display:none !important}
+  #page-root .cdiag-sm{display:block !important}
+}

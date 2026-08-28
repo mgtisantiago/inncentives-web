@@ -1,0 +1,135 @@
+"use client";
+
+/**
+ * Barra de navegación del sitio.
+ *
+ * Es cliente por dos razones concretas: la barra cambia de fondo al pasar 24px
+ * de scroll, y el menú de teléfono es un panel modal. Ese panel usa `Sheet` y
+ * no un div a pantalla completa como el diseño original: el foco atrapado, el
+ * cierre con Escape, la restauración del foco al botón y el bloqueo del scroll
+ * de fondo vienen resueltos, y son justo lo que se rompe al escribirlo a mano.
+ */
+
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { DEMO_HREF, LOGIN_HREF, NAV_LINKS } from "@/content/es/nav";
+import { track } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
+import { gutter } from "@/components/sections/section";
+
+/*
+ * El panel del menú se carga al primer contacto con el botón, no en el
+ * arranque: son 58 KB comprimidos que no tienen por qué competir con el LCP.
+ * `ssr: false` porque es un panel que sólo existe tras una interacción.
+ */
+const MobileMenu = dynamic(
+  () => import("@/components/layout/mobile-menu").then((m) => m.MobileMenu),
+  { ssr: false },
+);
+
+export function SiteHeader({ locale }: { locale: string }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [menuReady, setMenuReady] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const href = (path: string) => `/${locale}${path}`;
+
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full transition-all duration-200",
+        scrolled
+          ? "bg-background/85 py-4 shadow-[0_1px_0_var(--color-border),0_10px_30px_-24px_rgb(42_49_128/0.5)] backdrop-blur-md backdrop-saturate-150"
+          : "bg-transparent py-5 xl:py-6",
+      )}
+    >
+      <div className={cn("mx-auto flex w-full max-w-page items-center gap-4", gutter)}>
+        <Link
+          href={href("")}
+          aria-label="Inncentives · inicio"
+          className="flex min-h-11 flex-1 items-center justify-start"
+        >
+          <Image
+            src="/inncentives-logo.svg"
+            alt="Inncentives"
+            width={233}
+            height={28}
+            priority
+            style={{ width: "auto" }}
+            className="h-6 sm:h-7"
+          />
+        </Link>
+
+        <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.key}
+              href={href(link.href)}
+              className="text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:text-primary"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <Link
+            href={href(LOGIN_HREF)}
+            className="hidden text-sm font-medium whitespace-nowrap text-primary/70 transition-colors hover:text-primary lg:block"
+          >
+            Iniciar sesión
+          </Link>
+
+          <Button
+            size="xl"
+            nativeButton={false}
+            className="hidden shadow-[0_12px_24px_-14px_rgb(42_49_128/0.9)] sm:inline-flex"
+            render={
+              <Link
+                href={href(DEMO_HREF)}
+                onClick={() => track({ name: "cta_demo_click", location: "header" })}
+              >
+                Agendar demo
+              </Link>
+            }
+          />
+
+          <Button
+            variant="outline"
+            size="icon-lg"
+            aria-label="Abrir menú"
+            aria-expanded={open}
+            className="size-11 lg:hidden"
+            /* Al apuntar o enfocar ya se descarga: para cuando llega el clic,
+               el panel suele estar listo. */
+            onPointerEnter={() => setMenuReady(true)}
+            onFocus={() => setMenuReady(true)}
+            onClick={() => {
+              setMenuReady(true);
+              setOpen(true);
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </Button>
+
+          {menuReady ? (
+            <MobileMenu open={open} onOpenChange={setOpen} locale={locale} />
+          ) : null}
+        </div>
+      </div>
+    </header>
+  );
+}

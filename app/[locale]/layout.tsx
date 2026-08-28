@@ -1,13 +1,35 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import Script from "next/script";
 import { locale as rootLocale } from "next/root-params";
 import "../globals.css";
 import { cn } from "@/lib/utils";
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES, isLocale } from "@/lib/i18n";
+import {
+  SITE_NAME,
+  SITE_URL,
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+} from "@/lib/seo";
 
-const inter = Inter({
+/**
+ * Las dos familias del diseño, autoalojadas por next/font: cero peticiones a
+ * fonts.googleapis.com y cero layout shift. Space Grotesk titula, IBM Plex Sans
+ * es el cuerpo.
+ */
+const plex = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-plex",
+});
+
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  // Sólo los dos pesos que la portada pinta. La familia no pasa de 700.
+  weight: ["400", "700"],
+  display: "swap",
+  variable: "--font-grotesk",
 });
 
 const geistMono = Geist_Mono({
@@ -23,14 +45,19 @@ const HTML_CLASS = cn(
   "h-full",
   "antialiased",
   "font-sans",
-  inter.variable,
+  plex.variable,
+  grotesk.variable,
   geistMono.variable,
 );
 
 export const metadata: Metadata = {
-  title: "Inncentives",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
+  },
   description:
-    "Gestion de compensacion variable: planes que se calculan solos y se auditan sin hojas de calculo.",
+    "Gestión de compensación variable: planes que se calculan solos y se auditan sin hojas de cálculo.",
 };
 
 export function generateStaticParams() {
@@ -40,10 +67,38 @@ export function generateStaticParams() {
 export default async function RootLayout(props: LayoutProps<"/[locale]">) {
   const segment = await rootLocale();
   const current = segment && isLocale(segment) ? segment : DEFAULT_LOCALE;
+  const tidioKey = process.env.NEXT_PUBLIC_TIDIO_KEY;
 
   return (
     <html lang={HTML_LANG[current]} className={HTML_CLASS}>
-      <body className="min-h-full flex flex-col">{props.children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* Primer elemento enfocable de la página. */}
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        >
+          Saltar al contenido
+        </a>
+
+        {props.children}
+
+        <script
+          type="application/ld+json"
+          // Datos estructurados: JSON generado por nosotros, sin entrada de usuario.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([organizationJsonLd(), softwareApplicationJsonLd()]),
+          }}
+        />
+
+        {/*
+         * Chat de soporte. Va con lazyOnload a propósito: es JavaScript de
+         * terceros y no puede competir por el hilo principal antes del LCP.
+         * Sin la llave configurada, el sitio simplemente no lo carga.
+         */}
+        {tidioKey ? (
+          <Script src={`https://code.tidio.co/${tidioKey}.js`} strategy="lazyOnload" />
+        ) : null}
+      </body>
     </html>
   );
 }

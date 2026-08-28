@@ -25,6 +25,15 @@ const buttonVariants = cva(
         xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
+        /*
+         * `base-mira` es una escala de interfaz densa: su tamaño mayor (lg) es
+         * de 32px de alto. Los CTA del sitio miden ~50px y todo objetivo táctil
+         * necesita 44px como mínimo en móvil, así que la escala se extiende con
+         * dos pasos en vez de sobrescribir con className en cada uso.
+         * Ojo: `shadcn add button --overwrite` borra esto. Correr --diff antes.
+         */
+        xl: "h-11 gap-2 rounded-xl px-6 text-sm [&_svg:not([class*='size-'])]:size-4",
+        hero: "h-12 w-full gap-2 rounded-xl px-6 text-sm sm:w-auto sm:px-7 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",

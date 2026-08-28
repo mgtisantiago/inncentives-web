@@ -1,0 +1,218 @@
+/*
+ * Keyframes de los diagramas portables.
+ *
+ * Viven junto al componente y no en app/globals.css a propósito (AGENTS §7,
+ * regla 2): en el HTML de origen estaban en el <style> de la página, y un
+ * componente copiado a otro proyecto perdía la animación sin dar un solo error.
+ *
+ * Todo lo de aquí está prefijado con `dg-` para no chocar con nada del proyecto
+ * anfitrión, y el bloque de prefers-reduced-motion al final es parte del
+ * contrato del componente, no del sitio.
+ */
+
+@keyframes dg-flow-dash {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+@keyframes dg-flow-short {
+  to {
+    stroke-dashoffset: -39;
+  }
+}
+@keyframes dg-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dg-counter-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes dg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dg-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(560px);
+  }
+}
+@keyframes dg-roll {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  22%,
+  34% {
+    transform: translateY(-52px);
+  }
+  44%,
+  56% {
+    transform: translateY(-104px);
+  }
+  66%,
+  78% {
+    transform: translateY(-156px);
+  }
+  88%,
+  100% {
+    transform: translateY(-208px);
+  }
+}
+@keyframes dg-bar-grow {
+  0%,
+  100% {
+    transform: scaleX(0.62);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+@keyframes dg-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -7px);
+  }
+}
+@keyframes dg-shimmer {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes dg-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes dg-ring {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@keyframes dg-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes dg-title-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.965);
+    filter: blur(14px);
+  }
+  45% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes dg-body-in {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes dg-chip-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes dg-chip-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/*
+ * Foco visible propio: el componente no puede depender del anillo de foco del
+ * proyecto anfitrión, y sin esto los controles del recorrido serían
+ * inalcanzables para un usuario de teclado.
+ */
+.dg :focus-visible {
+  outline: 2px solid var(--dg-brand, #2a3180);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * La raiz tambien, no solo los descendientes: RoleFlow y ConceptFigure son un
+   * <svg class="dg"> sin envoltorio, y con `.dg *` sus propias animaciones se
+   * quedaban corriendo.
+   */
+  .dg,
+  .dg *,
+  .dg *::before,
+  .dg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * El hero y el flujo de roles vienen dibujados dos veces en el diseño: un
+ * lienzo de posiciones absolutas para escritorio y una composición apilada
+ * para pantallas chicas. No es una degradación, son dos diseños, y el corte
+ * está en 1280 y no en 1024 porque por debajo de eso el lienzo escala tanto
+ * que sus etiquetas más chicas caen a ~5.8px reales: ilegibles.
+ */
+.dg-lg {
+  display: none;
+}
+.dg-sm {
+  display: flex;
+}
+@media (min-width: 1280px) {
+  .dg-lg {
+    display: block;
+  }
+  .dg-sm {
+    display: none;
+  }
+}
